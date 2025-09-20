@@ -1,0 +1,16 @@
+{
+  "name": "ecom1m",
+  "version": "1.0.0",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "fetchfox-sdk": "^1.0.21",
+    "radash": "^12.1.1"
+  }
+}
