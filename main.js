@@ -83,16 +83,17 @@ async function visitFromFile(filename, num, iterations = 1) {
 
     for (const out of all) {
       const outs = out.results?.length ? out.results : [out];
+      const costPer = (out.metrics?.cost?.total || 999) / (outs.length ||  1);
       for (const { status, bytes, links } of outs) {
-        console.log(`${status}\t${bytes}\t${links.markdown}`);
+        console.log(`${status}\t${bytes}\t${links.markdown}\t${costPer.toFixed(6)}\t${1000 * costPer.toFixed(6)}`);
       }
     }
   }
 }
 
 async function main() {
-  await visitFromFile('urls/walmart.txt', 80);
-  // await visitFromFile('urls/pokemon.txt', 50);
+  await visitFromFile('urls/walmart.txt', 10);
+  // await visitFromFile('urls/pokemon.txt', 10);
 }
 
 main().then(() => process.exit(0));
