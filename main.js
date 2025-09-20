@@ -1,10 +1,6 @@
-console.log('[runworkers] Top of main.js');
-
 import fs from 'fs';
 import { draw, shuffle } from 'radash';
 import { configure, crawl, scrape, visit } from 'fetchfox-sdk';
-
-console.log('[runworkers] After main.js imports');
 
 configure({
   host: 'https://staging.api.fetchfox.ai',
@@ -29,25 +25,20 @@ async function scrapeForPattern() {
     console.log(item);
   }
 
-  console.log('Metrics:', out.metrics);
-  console.log('Cost:', out.metrics?.cost);
   console.log('Number of items:', out.results.items.length);
 }
 
 async function crawlForPattern(pattern) {
-  console.log('crawl');
   const out = await crawl({
     pattern,
     maxVisits: 100,
     proxy: 'auto',
   });
 
-  console.log('out:', out);
   for (const url of out.results.hits) {
     console.log(url);
   }
 
-  console.log(out.metrics);
   console.log('Number of hits:', out.results.hits.length);
 }
 
@@ -66,7 +57,6 @@ async function visitFromFile(filename, num, iterations = 1) {
     const stride = 10;
     for (let i = 0; i < sample.length; i += stride) {
       const urls = sample.slice(i, i + stride);
-      // console.log(`Send batch of ${urls.length}, first: ${urls[0]}`);
       promises.push((async () => {
         const start = new Date().getTime();
         const out = await visit({
@@ -78,14 +68,13 @@ async function visitFromFile(filename, num, iterations = 1) {
         const took = new Date().getTime() - start;
         console.log((took / 1000).toFixed(1), 'sec');
 
-        const scopes = out.timer.scopes
-          .sort((a, b) => a.started - b.started);
-
-        for (const { name, depth, started, finished } of scopes) {
-          const took = finished - started;
-          const indent = '    '.repeat(depth);
-          // console.log(`\t${indent}${name.padEnd(60 - indent.length)}${took}`);
-        }
+        // const scopes = out.timer.scopes
+        //   .sort((a, b) => a.started - b.started);
+        // for (const { name, depth, started, finished } of scopes) {
+        //   const took = finished - started;
+        //   const indent = '    '.repeat(depth);
+        //   console.log(`\t${indent}${name.padEnd(60 - indent.length)}${took}`);
+        // }
 
         return out;
       })());
@@ -98,8 +87,6 @@ async function visitFromFile(filename, num, iterations = 1) {
         console.log(`${status}\t${bytes}\t${links.markdown}`);
       }
     }
-
-    // all.forEach(it => console.log(`${it[0]}\t${it[1]}\t${it[2]}`));
   }
 }
 
