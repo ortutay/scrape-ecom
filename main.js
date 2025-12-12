@@ -43,7 +43,8 @@ async function runFromUrls(urls, num, options) {
     if (method == 'extract') {
       const items = out.results?.items || [];
       const statuses = items.map(it => it._status).slice(0, 5).join(', ');
-      const preview = JSON.stringify(items).substr(0, 20);
+      const preview = JSON.stringify(items).substr(0, 60);
+      // console.log('out:', out);
       // console.log('out:', out);
       console.log(`${statuses}\t${costPer.toFixed(6)}\t${(1000 * costPer).toFixed(6)}\t${tiers}\t${preview}...`);
     } else {
@@ -71,7 +72,6 @@ async function runFromUrls(urls, num, options) {
       const urls = sample.slice(i, i + stride);
       promises.push((async () => {
         const start = new Date().getTime();
-        // const out = await visit({
         const fn = method == 'extract' ? extract : visit;
         const out = await fn({
           urls,
@@ -92,12 +92,12 @@ async function runFromUrls(urls, num, options) {
 
         logResult(out, urls.length);
 
-        const scopes = out.debug?.timer?.scopes || [];
-        for (const { name, depth, started, finished } of scopes) {
-          const took = finished - started;
-          const indent = '    '.repeat(depth);
-          console.log(`\t${indent}${name.padEnd(60 - indent.length)}${took}`);
-        }
+        // const scopes = out.debug?.timer?.scopes || [];
+        // for (const { name, depth, started, finished } of scopes) {
+        //   const took = finished - started;
+        //   const indent = '    '.repeat(depth);
+        //   console.log(`\t${indent}${name.padEnd(60 - indent.length)}${took}`);
+        // }
         // console.log('-'.repeat(40));
 
         return out;
@@ -117,7 +117,8 @@ async function main() {
   const ecommerceTemplate = 'product name, price, description, and variants. For price, give dictionary with fields for raw, decimal, and currency. For variants, give an array of objects for each variant, where keys are the attribute being that varies, and the values are the value for that attribute.';
 
   // await runFromFile('urls/pokemon.txt', 400, { template: 'pokemon name and number' });
-  await runFromFile('urls/walmart.txt', 2000, { template: ecommerceTemplate, stride: 1 });
+  // await runFromFile('urls/walmart.txt', 2000, { template: ecommerceTemplate, stride: 1 });
+  await runFromFile('urls/netaporter.txt', 2000, { template: ecommerceTemplate, stride: 1 });
 }
 
 main().then(() => process.exit(0));
