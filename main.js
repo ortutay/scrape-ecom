@@ -4,6 +4,8 @@ import { configure, crawl, scrape, visit, extract } from 'fetchfox-sdk';
 
 configure({ host: 'https://api.fetchfox.ai' });
 
+const sleep = (msec) => new Promise(ok => setTimeout(ok, msec));
+
 function readUrls(filename) {
   const data = fs.readFileSync(filename, 'utf-8');
   return data.split('\n').filter(Boolean);
@@ -44,8 +46,9 @@ async function runFromUrls(urls, num, options) {
       const items = out.results?.items || [];
       const statuses = items.map(it => it._status).slice(0, 5).join(', ');
       const preview = JSON.stringify(items).substr(0, 60);
-      // console.log('out:', out);
-      // console.log('out:', out);
+
+      console.log('out:', out);
+
       console.log(`${statuses}\t${costPer.toFixed(6)}\t${(1000 * costPer).toFixed(6)}\t${tiers}\t${preview}...`);
     } else {
       const costPer = (out.metrics?.cost?.total || 999) / (outs.length ||  1);
@@ -92,12 +95,12 @@ async function runFromUrls(urls, num, options) {
 
         logResult(out, urls.length);
 
-        // const scopes = out.debug?.timer?.scopes || [];
-        // for (const { name, depth, started, finished } of scopes) {
-        //   const took = finished - started;
-        //   const indent = '    '.repeat(depth);
-        //   console.log(`\t${indent}${name.padEnd(60 - indent.length)}${took}`);
-        // }
+        const scopes = out.debug?.timer?.scopes || [];
+        for (const { name, depth, started, finished } of scopes) {
+          const took = finished - started;
+          const indent = '    '.repeat(depth);
+          console.log(`\t${indent}${name.padEnd(60 - indent.length)}${took}`);
+        }
         // console.log('-'.repeat(40));
 
         return out;
@@ -118,7 +121,20 @@ async function main() {
 
   // await runFromFile('urls/pokemon.txt', 400, { template: 'pokemon name and number' });
   // await runFromFile('urls/walmart.txt', 2000, { template: ecommerceTemplate, stride: 1 });
-  await runFromFile('urls/netaporter.txt', 2000, { template: ecommerceTemplate, stride: 1 });
+
+  const promises = [];
+  for (let i = 0; i < 8; i++) {
+    console.log(i);
+    await sleep(1000);
+
+    promises.push(
+      runFromFile('urls/netaporter.txt', 200, { template: ecommerceTemplate, stride: 1 })
+    );
+    console.log(i);
+    await sleep(4000);
+  }
+
+  await Promise.allSettled(promises);
 }
 
 main().then(() => process.exit(0));
